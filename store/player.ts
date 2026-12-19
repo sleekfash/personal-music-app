@@ -88,8 +88,10 @@ export const usePlayer = create<{
         const audio = audioEl;
         if (!audio) return;
         if (!get().isPlaying || get().error === "Could not play this song.") {
-          audio.src = audio.currentSrc ?? "";
-          audio.load();
+          if (get().error) {
+            audio.src = audio.currentSrc ?? audio.src;
+            audio.load();
+          }
           audio.play().catch(() => set({ isPlaying: false, error: "Could not play this song." }));
         } else {
           audio.pause();
@@ -159,7 +161,11 @@ export const usePlayer = create<{
         set({ repeat: r === "all" ? "one" : r === "one" ? "off" : "all" });
       },
       addToQueue: (song) => {
-        set({ queue: [...get().queue, song], nonce: get().nonce + 1 });
+        if (!get().queue.length) {
+          set({ queue: [song], originalQueue: [song], currentIndex: 0 });
+          return;
+        }
+        set({ queue: [...get().queue, song] });
       },
       removeFromQueue: (index) => {
         const { queue, originalQueue, currentIndex, nonce } = get();

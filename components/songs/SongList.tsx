@@ -11,6 +11,10 @@ import type { Song } from "@/lib/types";
 
 export default function SongList({ songs, showAlbum, showIndex, showCover, playlistId, onMove, onRemove }: { songs: Song[]; showAlbum?: boolean; showIndex?: boolean; showCover?: boolean; playlistId?: string; onMove?: (index: number, dir: -1 | 1) => void; onRemove?: (songId: string) => void }) {
   const playAll = usePlayer.getState().playQueue;
+  const queue = usePlayer((s) => s.queue);
+  const currentIndex = usePlayer((s) => s.currentIndex);
+  const isPlaying = usePlayer((s) => s.isPlaying);
+  const activeId = queue[currentIndex]?.id;
 
   if (songs.length === 0) {
     return <p className="rounded-2xl border border-white/5 bg-white/[0.03] p-6 text-center text-sm text-zinc-400">No songs here yet.</p>;
@@ -19,8 +23,8 @@ export default function SongList({ songs, showAlbum, showIndex, showCover, playl
   return (
     <ul className="flex flex-col">
       {songs.map((song, index) => {
-        const active = usePlayer.getState().queue[usePlayer.getState().currentIndex]?.id === song.id;
-        const playing = active && usePlayer.getState().isPlaying;
+        const active = activeId === song.id;
+        const playing = active && isPlaying;
         return (
           <li key={`${song.id}-${playlistId ?? "list"}-${index}`} className={`group flex items-center gap-2 rounded-xl px-2 py-1.5 transition sm:gap-3 sm:px-3 ${active ? "bg-white/[0.07]" : "hover:bg-white/[0.04]"}`}>
             {showIndex && (
@@ -37,7 +41,7 @@ export default function SongList({ songs, showAlbum, showIndex, showCover, playl
               </span>
             )}
 
-            <button type="button" onClick={() => playAll([song], 0)} aria-label={`Play ${song.title} by ${song.artistName}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-violet-400">
+            <button type="button" onClick={() => { const state = usePlayer.getState(); if (state.queue[state.currentIndex]?.id === song.id) { state.togglePlay(); } else { playAll(songs, index); } }} aria-label={`Play ${song.title} by ${song.artistName}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-violet-400">
               {showCover && (
                 <span className="relative block h-11 w-11 shrink-0">
                   <Cover src={song.coverUrl} alt={song.title} sizes="44px" className="h-11 w-11 rounded-lg" />

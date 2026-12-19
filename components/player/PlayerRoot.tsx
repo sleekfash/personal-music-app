@@ -49,6 +49,9 @@ export default function PlayerRoot() {
     if (audio.src !== absolute) {
       audio.src = partUrl(song.audioUrl);
       audio.load();
+    } else if (audio.currentTime > 0) {
+      audio.currentTime = 0;
+      usePlayer.getState().setTime(0);
     }
     const started = audio.play();
     if (started) {
