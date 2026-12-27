@@ -1,0 +1,41 @@
+# Fly.io configuration for personal-music-app.
+# Change "app" if this name is already taken on Fly.io.
+# Change "primary_region" to the region nearest to you (see `fly platform regions`).
+
+app = "personal-music-app"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "3000"
+  HOSTNAME = "0.0.0.0"
+  STORAGE_DIR = "/data"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  path = "/api/catalog"
+  timeout = "5s"
+
+# Persistent volume for uploads, the catalog file, and the event log.
+# Create it before the first deploy:
+#   fly volumes create music_storage --region iad --size 1
+[mounts]
+  source = "music_storage"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
