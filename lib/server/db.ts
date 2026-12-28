@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { SEED } from "@/data/seed";
 import type { Catalog, RawCatalog, RawSong, Song } from "@/lib/types";
 
-export const STORAGE_DIR = path.join(process.cwd(), "storage");
+export const STORAGE_DIR = process.env.STORAGE_DIR?.trim() || path.join(process.cwd(), "storage");
 const DB_PATH = path.join(STORAGE_DIR, "db.json");
 
 type DbGlobal = {
